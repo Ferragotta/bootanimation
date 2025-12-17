@@ -1,0 +1,437 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Alpha DAO — Welcome</title>
+
+    <style>
+        body, html {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #2b0055, #4b0096);
+            position: relative;
+            font-family: Arial, sans-serif;
+        }
+
+        #glassyContainer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .glassy-box {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.18);
+            border: 2px solid rgba(255,255,255,0.35);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.25) inset;
+            animation: floatMove 8s ease-in-out infinite;
+        }
+
+        @keyframes floatMove {
+            0% {
+                transform: translate(0,0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(-20px,30px) rotate(10deg);
+            }
+
+            50% {
+                transform: translate(30px,-10px) rotate(-8deg);
+            }
+
+            75% {
+                transform: translate(-10px,-25px) rotate(5deg);
+            }
+
+            100% {
+                transform: translate(0,0) rotate(0deg);
+            }
+        }
+
+        .welcome-text {
+            position: absolute;
+            top: 8%;
+            width: 100%;
+            text-align: center;
+            color: #f4e3ff;
+            font-size: 34px;
+            font-weight: 700;
+            text-shadow: 0 0 14px #bd72ff;
+        }
+
+        .enter-text {
+            position: absolute;
+            bottom: 8%;
+            width: 100%;
+            text-align: center;
+            color: #e1ccff;
+            font-size: 18px;
+        }
+
+        /* ADD-ON: Neon glow pulsing */
+        .glassy-box {
+            animation: floatMove 8s ease-in-out infinite, neonPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes neonPulse {
+            0% {
+                box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.25) inset, 0 0 0px #d59bff;
+            }
+
+            50% {
+                box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.25) inset, 0 0 22px #d59bff;
+            }
+
+            100% {
+                box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.25) inset, 0 0 0px #d59bff;
+            }
+        }
+
+        #light-orb-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .light-orb {
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.45), rgba(255,255,255,0));
+            filter: blur(40px);
+            opacity: 0.55;
+            animation: orbFloat 12s infinite linear;
+        }
+
+        @keyframes orbFloat {
+            0% {
+                transform: translate(0,0) scale(1);
+            }
+
+            50% {
+                transform: translate(50px,-50px) scale(1.2);
+            }
+
+            100% {
+                transform: translate(0,0) scale(1);
+            }
+        }
+
+        #halo-ring-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .halo-ring {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            border: 2px solid rgba(191, 132, 255, 0.35);
+            box-shadow: 0 0 65px rgba(191,132,255,0.4), inset 0 0 60px rgba(191,132,255,0.2);
+            filter: blur(0.3px);
+            animation: haloSpin linear infinite;
+            opacity: 0.45;
+        }
+
+        @keyframes haloSpin {
+            from {
+                transform: rotate(0deg) scale(1);
+            }
+
+            to {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        /* sliding glass light sweep */
+        .shimmer {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.25), transparent );
+            mix-blend-mode: overlay;
+            animation: shimmerSlide 8s infinite linear;
+            pointer-events: none;
+        }
+
+        @keyframes shimmerSlide {
+            0% {
+                transform: translateX(-120%) rotate(15deg);
+            }
+
+            100% {
+                transform: translateX(120%) rotate(15deg);
+            }
+        }
+
+        #nebula-layer {
+            position: absolute;
+            inset: 0;
+            background: url('https://i.imgur.com/1QdB9Uf.png');
+            background-size: cover;
+            opacity: 0.13;
+            filter: blur(18px) brightness(1.4);
+            animation: nebulaMove 18s linear infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes nebulaMove {
+            from {
+                transform: translate3d(-30px, -30px, 0) scale(1.1);
+            }
+
+            to {
+                transform: translate3d(30px, 30px, 0) scale(1.1);
+            }
+        }
+
+        #matrixCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .floating-icons {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+            .floating-icons .fi {
+                position: absolute;
+                width: 80px;
+                height: 80px;
+                background: rgba(255,255,255,0.09);
+                backdrop-filter: blur(12px);
+                border-radius: 20px;
+                box-shadow: 0 0 25px rgba(255, 255, 255, 0.1);
+                animation: floatIcon 12s infinite linear;
+            }
+
+                .floating-icons .fi:nth-child(1) {
+                    left: 10%;
+                    top: 20%;
+                    animation-delay: 0s;
+                }
+
+                .floating-icons .fi:nth-child(2) {
+                    left: 70%;
+                    top: 40%;
+                    animation-delay: 3s;
+                }
+
+                .floating-icons .fi:nth-child(3) {
+                    left: 40%;
+                    top: 70%;
+                    animation-delay: 6s;
+                }
+
+                .floating-icons .fi:nth-child(4) {
+                    left: 80%;
+                    top: 10%;
+                    animation-delay: 9s;
+                }
+
+        @keyframes floatIcon {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-40px) rotate(10deg);
+            }
+
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+        .aurora {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            background: radial-gradient(800px circle at 20% 30%, rgba(255,0,255,0.25), transparent), radial-gradient(900px circle at 80% 60%, rgba(0,255,255,0.22), transparent), radial-gradient(700px circle at 60% 20%, rgba(255,255,0,0.18), transparent);
+            filter: blur(120px);
+            animation: auroraMove 18s infinite alternate ease-in-out;
+        }
+
+        @keyframes auroraMove {
+            0% {
+                transform: translateX(-5%) translateY(-3%);
+            }
+
+            100% {
+                transform: translateX(5%) translateY(3%);
+            }
+        }
+        .shimmer {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.12), transparent);
+            mix-blend-mode: overlay;
+            opacity: 0.2;
+            pointer-events: none;
+            animation: shimmerMove 15s infinite;
+        }
+
+        @keyframes shimmerMove {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+            mix-blend-mode: soft-light;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="aurora"></div>
+    <div class="shimmer"></div>
+    <div class="grain"></div>
+
+
+
+
+    <div class="welcome-text">Alpha DAO — Access Portal</div>
+
+    <div class="floating-icons">
+        <div class="fi"></div>
+        <div class="fi"></div>
+        <div class="fi"></div>
+        <div class="fi"></div>
+    </div>
+
+
+    <div id="glassyContainer"></div>
+    <div id="light-orb-layer"></div>
+    <div id="halo-ring-layer"></div>
+    <div id="nebula-layer"></div>
+    <canvas id="matrixCanvas"></canvas>
+
+
+
+
+    <div class="enter-text">Initializing your access key...</div>
+
+    <script>
+        const container = document.getElementById("glassyContainer");
+
+        const boxCount = 20;
+
+        for (let i = 0; i < boxCount; i++) {
+            const box = document.createElement("div");
+            box.classList.add("glassy-box");
+
+            // Visible random spawn positions
+            box.style.left = Math.random() * (window.innerWidth - 150) + "px";
+            box.style.top = Math.random() * (window.innerHeight - 150) + "px";
+
+            // Unique animation duration + delay
+            box.style.animationDuration = (6 + Math.random() * 6) + "s";
+            box.style.animationDelay = (Math.random() * 2) + "s";
+
+            container.appendChild(box);
+        }
+        // ADD-ON: create floating iOS-style blur lights
+        const orbLayer = document.getElementById("light-orb-layer");
+
+        for (let i = 0; i < 6; i++) {
+            const orb = document.createElement("div");
+            orb.classList.add("light-orb");
+
+            orb.style.left = Math.random() * window.innerWidth + "px";
+            orb.style.top = Math.random() * window.innerHeight + "px";
+            orb.style.animationDuration = (10 + Math.random() * 10) + "s";
+
+            orbLayer.appendChild(orb);
+        }
+        // ADD-ON: parallax movement
+        document.addEventListener("mousemove", (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 20;
+            const y = (e.clientY / window.innerHeight - 0.5) * 20;
+
+            container.style.transform = `translate(${x}px, ${y}px)`;
+            orbLayer.style.transform = `translate(${x / 2}px, ${y / 2}px)`;
+        });
+
+        // ADD-ON: rotating halo rings
+        const haloLayer = document.getElementById("halo-ring-layer");
+
+        for (let i = 0; i < 3; i++) {
+            const ring = document.createElement("div");
+            ring.classList.add("halo-ring");
+
+            ring.style.left = (window.innerWidth / 2 - 210) + "px";
+            ring.style.top = (window.innerHeight / 2 - 210) + "px";
+            ring.style.animationDuration = (20 + i * 10) + "s";
+
+            haloLayer.appendChild(ring);
+        }
+
+        // ADD-ON: soft shimmer sweep on all boxes
+        document.querySelectorAll(".glassy-box").forEach(box => {
+            const shimmer = document.createElement("div");
+            shimmer.classList.add("shimmer");
+            box.appendChild(shimmer);
+        });
+
+
+        // ADD-ON: Purple glyph rain
+        const matrix = document.getElementById('matrixCanvas');
+        const mx = matrix.getContext('2d');
+
+        matrix.width = window.innerWidth;
+        matrix.height = window.innerHeight;
+
+        const letters = "卐ψλΩ¥₿ΦΔΞ".split("");
+        const drops = Array(Math.floor(matrix.width / 14)).fill(1);
+
+        function drawMatrix() {
+            mx.fillStyle = "rgba(5,0,15,0.08)";
+            mx.fillRect(0, 0, matrix.width, matrix.height);
+
+            mx.fillStyle = "rgba(200,130,255,0.55)";
+            mx.font = "14px monospace";
+
+            drops.forEach((y, i) => {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                mx.fillText(text, i * 14, y * 14);
+
+                if (y * 14 > matrix.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+
+        setInterval(drawMatrix, 45);
+
+
+    </script>
+
+</body>
+</html>

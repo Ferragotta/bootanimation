@@ -1,0 +1,982 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Alpha DAO — Boot & Landing (Rebuild)</title>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2/tsparticles.bundle.min.js"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <!-- Animate.css (optional polish) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+
+
+    <style>
+        :root {
+            --bg-900: #050110;
+            --neon: #a855f7;
+            --neon-2: #c46bff;
+            --glass: rgba(20,0,40,0.6);
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: Inter,system-ui,Arial,sans-serif;
+            background: var(--bg-900);
+            color: #fff;
+        }
+
+        /* ========== NAVBAR ========== */
+        #navbar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%); /* centers the navbar */
+            width: calc(100% - 80px); /* leaves 40px indent on left & right */
+            max-width: 1200px; /* optional, keeps it from stretching too much */
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 0, 20, 0.35);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(140, 0, 255, 0.4);
+            z-index: 10000;
+            opacity: 1;
+        }
+
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .nav-logo {
+            font-weight: 700;
+            color: #eac9ff;
+            letter-spacing: 1.6px;
+            text-shadow: 0 0 10px rgba(168,85,247,0.35);
+            cursor: pointer;
+            position: relative
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            list-style: none;
+            margin: 0;
+            padding: 0
+        }
+
+            .nav-links li {
+                cursor: pointer;
+                color: #d7bfff;
+                transition: all .18s
+            }
+
+                .nav-links li:hover {
+                    color: #fff;
+                    text-shadow: 0 0 8px var(--neon)
+                }
+
+        /* ========== PRELOADER (BOOT) ========== */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, rgba(3,0,10,0.9), rgba(2,0,8,0.95));
+            z-index: 15000;
+            overflow: hidden;
+            pointer-events: auto;
+        }
+
+        /* big glass box in center */
+        .boot-box {
+            position: relative;
+            width: 380px;
+            max-width: calc(100% - 48px);
+            padding: 26px;
+            border-radius: 14px;
+            background: rgba(10,0,20,0.55);
+            border: 1px solid rgba(170,100,255,0.12);
+            box-shadow: 0 10px 40px rgba(120,30,200,0.12), inset 0 0 40px rgba(160,70,255,0.02);
+            text-align: center;
+            z-index: 5;
+        }
+
+        /* container for logo + ring */
+        .yin-wrapper {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 12px auto;
+            position: relative;
+        }
+
+        /* rotating neon ring (CSS base rotation, GSAP controls too) */
+        .yin-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 4px solid rgba(168,85,247,0.9);
+            box-shadow: 0 0 18px rgba(168,85,247,0.25), 0 0 40px rgba(196,107,255,0.08);
+            pointer-events: none;
+        }
+
+            /* inner subtle ring for depth */
+            .yin-ring::after {
+                content: "";
+                position: absolute;
+                inset: 8px;
+                border-radius: 50%;
+                border: 1px solid rgba(255,255,255,0.03);
+            }
+
+        /* your actual logo image (keeps original image) */
+        .yin-yang {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%,-50%);
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 0 18px rgba(168,85,247,0.25), 0 0 40px rgba(196,107,255,0.06);
+            background: #111;
+        }
+
+        /* Neon Aura behind logo */
+        .yin-bg {
+            position: absolute;
+            inset: 0; /* covers full preloader */
+            z-index: 0; /* behind boot-box */
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(168,85,247,0.2) 0%, rgba(168,85,247,0) 70%);
+            filter: blur(32px);
+            animation: auraPulse 2.8s ease-in-out infinite alternate;
+        }
+
+
+        /* Random lightning streaks around logo */
+        .yin-lightning {
+            position: absolute;
+            inset: 0;
+            z-index: 1; /* above aura but below boot-box */
+            pointer-events: none;
+            background: repeating-linear-gradient( 120deg, rgba(196,107,255,0.08) 0px, rgba(196,107,255,0.08) 1px, rgba(168,85,247,0) 2px, rgba(168,85,247,0) 4px );
+            opacity: 0.35;
+            animation: lightningFlicker 1.6s infinite;
+        }
+
+        @keyframes lightningFlicker {
+            0%, 100% {
+                opacity: 0.2;
+                transform: rotate(0deg) scale(1);
+            }
+
+            10%, 30% {
+                opacity: 0.5;
+                transform: rotate(10deg) scale(1.02);
+            }
+
+            20%, 40% {
+                opacity: 0.35;
+                transform: rotate(-8deg) scale(0.98);
+            }
+
+            50%, 70% {
+                opacity: 0.45;
+                transform: rotate(12deg) scale(1.03);
+            }
+
+            60%, 80% {
+                opacity: 0.3;
+                transform: rotate(-10deg) scale(0.97);
+            }
+        }
+
+
+        @keyframes auraPulse {
+            0% {
+                transform: scale(0.95) rotate(0deg);
+                opacity: 0.7;
+            }
+
+            50% {
+                transform: scale(1.05) rotate(45deg);
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: scale(1) rotate(90deg);
+                opacity: 0.75;
+            }
+        }
+
+
+        /* progress bar */
+        .progress-bar {
+            height: 10px;
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(170,100,255,0.06);
+            margin: 14px 0
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg,var(--neon),var(--neon-2));
+            box-shadow: 0 0 12px rgba(168,85,247,0.6);
+            transition: width .08s linear
+        }
+
+        /* boot text / lines */
+        #boot-lines {
+            font-family: monospace;
+            font-size: 13px;
+            color: #d6c6ff;
+            min-height: 78px;
+            text-align: left;
+            margin-top: 6px;
+            line-height: 1.35
+        }
+
+        .boot-line {
+            display: block;
+            opacity: 0;
+            margin-bottom: 3px
+        }
+
+            .boot-line .glitch {
+                display: inline-block;
+                text-shadow: 0 0 6px rgba(168,85,247,0.45)
+            }
+
+        /* percent + caption */
+        #percent {
+            font-weight: 700;
+            margin: 10px 0 4px 0;
+            color: #f3e8ff
+        }
+
+        #boot-text {
+            opacity: 0.85;
+            font-size: 13px;
+            color: #d6c6ff
+        }
+
+        /* particle canvas sits behind boot-box */
+        #boot-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(0px)
+        }
+
+        /* landing content (hidden until boot finishes) */
+        #landing {
+            display: none;
+            min-height: 100vh;
+            padding-top: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .landing-card {
+            width: 92%;
+            max-width: 720px;
+            padding: 28px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(16,4,40,0.6), rgba(8,2,25,0.55));
+            border: 1px solid rgba(170,100,255,0.06);
+            box-shadow: 0 10px 40px rgba(120,30,200,0.08)
+        }
+
+        .landing-title {
+            font-size: 28px;
+            margin: 0 0 8px 0;
+            color: #e6d6ff
+        }
+
+        .landing-sub {
+            opacity: 0.85;
+            margin-bottom: 14px;
+            color: #cdbcff
+        }
+
+        /* small responsive touches */
+        @media (max-width:520px) {
+            .yin-wrapper {
+                width: 120px;
+                height: 120px
+            }
+
+            .yin-yang {
+                width: 92px;
+                height: 92px
+            }
+
+            .boot-box {
+                width: 320px;
+                padding: 18px
+            }
+
+            #navbar {
+                padding: 12px 18px
+            }
+        }
+
+
+        /* Add to your CSS */
+        .yin-ring {
+            border: 4px solid transparent;
+            background: conic-gradient(from 0deg, rgba(168,85,247,0.9), rgba(196,107,255,0.9));
+            box-shadow: 0 0 28px rgba(168,85,247,0.4), 0 0 50px rgba(196,107,255,0.15);
+        }
+
+        .yin-yang {
+            box-shadow: 0 0 18px rgba(168,85,247,0.4), 0 0 28px rgba(196,107,255,0.25), 0 0 38px rgba(168,85,247,0.2);
+        }
+
+
+        /* small glowing sparks */
+        .yin-spark {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #c46bff 0%, rgba(196,107,255,0) 70%);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 3; /* above lightning but below boot-box */
+        }
+
+
+
+        /* Yin-Yang glowing background */
+        .yin-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .yin-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 400px;
+            height: 400px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: conic-gradient( rgba(168,85,247,0.5), rgba(196,107,255,0.5), rgba(168,85,247,0.5) );
+            filter: blur(60px);
+            animation: yin-rotate 20s linear infinite, yin-pulse 3s ease-in-out infinite alternate;
+        }
+
+        .yin-glow-alt {
+            width: 300px;
+            height: 300px;
+            background: conic-gradient( rgba(255,255,255,0.15), rgba(168,85,247,0.3), rgba(255,255,255,0.15) );
+            filter: blur(40px);
+            animation: yin-rotate-rev 25s linear infinite, yin-pulse 2.8s ease-in-out infinite alternate;
+        }
+
+        /* Animations */
+        @keyframes yin-rotate {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes yin-rotate-rev {
+            0% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+        }
+
+        @keyframes yin-pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.95);
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.05);
+                opacity: 1;
+            }
+        }
+
+
+        /* LANDING PAGE BACKGROUND */
+        .landing-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0; /* behind landing-card */
+            pointer-events: none;
+        }
+
+            .landing-bg .ring {
+                position: absolute;
+                border: 2px solid rgba(168,85,247,0.4);
+                border-radius: 50%;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) scale(0);
+                animation: pulseRing 6s infinite ease-in-out;
+                mix-blend-mode: screen;
+            }
+
+        .ring1 {
+            width: 300px;
+            height: 300px;
+            animation-delay: 0s;
+        }
+
+        .ring2 {
+            width: 500px;
+            height: 500px;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes pulseRing {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.2;
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 0.5;
+            }
+        }
+
+        /* Light streaks */
+        .landing-bg .light-streak {
+            position: absolute;
+            width: 2px;
+            height: 120%;
+            background: linear-gradient(to bottom, rgba(196,107,255,0), rgba(196,107,255,0.6), rgba(196,107,255,0));
+            top: -10%;
+            left: 30%;
+            transform: rotate(15deg);
+            animation: streakMove 4s infinite linear;
+            filter: blur(3px);
+        }
+
+        .streak1 {
+            animation-delay: 0s;
+        }
+
+        .streak2 {
+            left: 70%;
+            animation-delay: 2s;
+        }
+
+        @keyframes streakMove {
+            0% {
+                transform: translateY(-100%) rotate(15deg);
+                opacity: 0;
+            }
+
+            50% {
+                transform: translateY(100%) rotate(15deg);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateY(200%) rotate(15deg);
+                opacity: 0;
+            }
+        }
+
+
+        .interactive-aura {
+            position: absolute;
+            inset: 0;
+            z-index: 1; /* behind landing-card but above rings/streaks */
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(196,107,255,0.35), rgba(168,85,247,0.05) 70%);
+            filter: blur(100px);
+            transition: transform 0.15s ease-out;
+        }
+
+
+        #dao-3d-container {
+            width: 350px;
+            height: 350px;
+            position: relative;
+            margin: 20px auto;
+            z-index: 10;
+        }
+
+        canvas {
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav id="navbar" aria-label="Primary navigation">
+        <div class="nav-left">
+            <div class="nav-logo">ALPHA DAO</div>
+        </div>
+
+        <ul class="nav-links" role="menubar">
+            <li role="menuitem">Home</li>
+            <li role="menuitem">About</li>
+            <li role="menuitem">Academy</li>
+            <li role="menuitem">Docs</li>
+        </ul>
+    </nav>
+
+    <!-- PRELOADER / BOOT -->
+    <div id="preloader" role="dialog" aria-hidden="false">
+        <canvas id="boot-canvas" aria-hidden="true"></canvas>
+        <!-- Background aura -->
+        <div class="yin-bg"></div>
+
+
+
+        <!-- Faint lightning streaks -->
+        <div class="yin-lightning"></div>
+
+
+
+
+
+        <div class="boot-box animate__animated animate__fadeInDown">
+            <div class="yin-wrapper" aria-hidden="true">
+                <div class="yin-ring" id="yinRing"></div>
+
+
+
+
+
+
+
+                <!-- use your image path (keeps circular mask if image not circular) -->
+                <img class="yin-yang" src="media/dao1.jpeg" alt="Alpha DAO Logo" />
+            </div>
+
+            <h3 style="margin:6px 0 6px 0;color:#e6d6ff;letter-spacing:1px;font-size:15px">ALPHA DAO • SYSTEM BOOT</h3>
+
+            <div id="boot-lines" aria-live="polite"></div>
+
+            <div class="progress-bar" role="progressbar" aria-label="Boot progress">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div id="percent">0%</div>
+            <div id="boot-text">Initializing...</div>
+        </div>
+    </div>
+
+
+
+
+
+
+    <!-- LANDING (reveals after preloader removed) -->
+    <main id="landing" role="main">
+        <canvas id="landing-canvas" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none;"></canvas>
+
+        <div class="yin-bg">
+            <div class="yin-glow"></div>
+            <div class="yin-glow yin-glow-alt"></div>
+        </div>
+
+        <div class="landing-bg">
+            <div class="ring ring1"></div>
+            <div class="ring ring2"></div>
+            <div class="light-streak streak1"></div>
+            <div class="light-streak streak2"></div>
+        </div>
+
+        <div class="interactive-aura"></div>
+
+
+        <div class="landing-card">
+            <h1 class="landing-title">Welcome to Alpha DAO</h1>
+            
+
+
+            <p class="landing-sub">A decentralized intelligence network. Enter to continue.</p>
+
+            <div style="display:flex;gap:10px;max-width:420px">
+                <input id="email" type="email" placeholder="your@email.com" style="flex:1;padding:12px;border-radius:8px;border:1px solid rgba(170,100,255,0.08);background:rgba(10,0,20,0.4);color:#fff" />
+                <button id="enter-btn" style="padding:12px 18px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--neon),var(--neon-2));color:#fff;font-weight:700;cursor:pointer">Continue</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Optional boot sound: include boot.mp3 in same folder or change path -->
+    <audio id="boot-sound" src="boot.mp3" preload="auto"></audio>
+
+
+
+
+    <script>
+        /* =========================================================================
+           Boot loader logic (GSAP-driven)
+           - particles (canvas)
+           - typing boot-lines
+           - progress simulation
+           - remove preloader from DOM when done (so navbar is visible)
+           ========================================================================= */
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const preloader = document.getElementById('preloader');
+            const canvas = document.getElementById('boot-canvas');
+            const ctx = canvas.getContext('2d');
+            const box = document.querySelector('.boot-box');
+            const bootLinesContainer = document.getElementById('boot-lines');
+            const progressFill = document.getElementById('progressFill');
+            const percentText = document.getElementById('percent');
+            const bootText = document.getElementById('boot-text');
+            const landing = document.getElementById('landing');
+            const bootSound = document.getElementById('boot-sound');
+            const yinRing = document.getElementById('yinRing');
+
+
+            const aura = document.querySelector('.interactive-aura');
+            document.addEventListener('mousemove', e => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 40; // move -20px to 20px
+                const y = (e.clientY / window.innerHeight - 0.5) * 40;
+                aura.style.transform = `translate(${x}px, ${y}px)`;
+            });
+
+
+
+
+            // Boot lines to type
+            const bootLines = [
+                "Initializing Alpha DAO Core...",
+                "Loading secure modules...",
+                "Decrypting protocols...",
+                "Syncing nodes with network...",
+                "Starting autonomous assistant...",
+                "Preparing user interface...",
+                "Finalizing boot sequence..."
+            ];
+
+            // make canvas full size of preloader overlay
+            function resizeCanvas() {
+                canvas.width = preloader.offsetWidth;
+                canvas.height = preloader.offsetHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Create particles
+            const particles = [];
+            for (let i = 0; i < 70; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.8 + 0.6,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    hue: 270 + Math.random() * 30
+                });
+            }
+
+            function drawParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(170, ${Math.floor(100 + Math.random() * 80)}, 255, ${0.12 + p.r * 0.03})`;
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+                });
+                requestAnimationFrame(drawParticles);
+            }
+            drawParticles();
+
+
+            // Create sparks around yin-yang logo
+            const yinWrapper = document.querySelector('.yin-wrapper');
+            const sparkCount = 25;
+            const sparks = [];
+
+            for (let i = 0; i < sparkCount; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'yin-spark';
+                yinWrapper.appendChild(spark);
+                sparks.push({
+                    el: spark,
+                    angle: Math.random() * 2 * Math.PI,
+                    radius: Math.random() * 60 + 30,
+                    speed: 0.02 + Math.random() * 0.03,
+                    opacity: Math.random() * 0.8 + 0.2
+                });
+            }
+
+            function animateSparks() {
+                sparks.forEach(s => {
+                    s.angle += s.speed;
+                    const x = 75 + Math.cos(s.angle) * s.radius - 2; // center offset
+                    const y = 75 + Math.sin(s.angle) * s.radius - 2;
+                    s.el.style.left = x + 'px';
+                    s.el.style.top = y + 'px';
+                    s.el.style.opacity = Math.random() * s.opacity;
+                });
+                requestAnimationFrame(animateSparks);
+            }
+            animateSparks();
+
+
+            // Ring CSS rotation (extra slow baseline)
+            yinRing.style.transform = 'rotate(0deg)';
+
+            // GSAP animations
+            gsap.to(yinRing, { rotation: 360, duration: 8, repeat: -1, ease: "linear" });
+            gsap.to('.yin-yang', { scale: 1.04, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+            gsap.to('.progress-fill', { boxShadow: "0 0 24px rgba(196,107,255,0.6)", duration: 1.6, repeat: -1, yoyo: true });
+
+            // Type lines sequentially
+            let lineIndex = 0;
+            function typeLine() {
+                if (lineIndex >= bootLines.length) return;
+                const text = bootLines[lineIndex];
+                let charIndex = 0;
+                const lineEl = document.createElement('div');
+                lineEl.className = 'boot-line';
+                bootLinesContainer.appendChild(lineEl);
+
+                function typeChar() {
+                    if (charIndex < text.length) {
+                        const span = document.createElement('span');
+                        span.className = 'glitch';
+                        span.textContent = text[charIndex];
+                        lineEl.appendChild(span);
+                        // quick flicker
+                        gsap.fromTo(span, { x: 0, y: 0, opacity: 1 }, { x: gsap.utils.random(-0.8, 0.8), y: gsap.utils.random(-0.8, 0.8), opacity: gsap.utils.random(0.7, 1), duration: 0.05 });
+                        charIndex++;
+                        gsap.delayedCall(0.02 + Math.random() * 0.03, typeChar);
+                    } else {
+                        // reveal full line
+                        gsap.to(lineEl, { opacity: 1, duration: 0.12 });
+                        lineIndex++;
+                        gsap.delayedCall(0.18, typeLine);
+                    }
+                }
+                typeChar();
+            }
+            typeLine();
+
+            // Progress simulation (sync with typed lines but independent)
+            const duration = 4.8; // seconds
+            const progressObj = { val: 0 };
+            gsap.to(progressObj, {
+                val: 100,
+                duration: duration,
+                ease: "linear",
+                onUpdate() {
+                    const v = Math.round(progressObj.val);
+                    progressFill.style.width = v + '%';
+                    percentText.textContent = v + '%';
+                    // change boot-text at milestones
+                    if (v < 30) bootText.textContent = 'Initializing...';
+                    else if (v < 60) bootText.textContent = 'Connecting...';
+                    else if (v < 90) bootText.textContent = 'Optimizing...';
+                    else bootText.textContent = 'Finalizing...';
+                },
+                onStart() {
+                    // play sound softly if available, and unmute on user gesture
+                    try { bootSound.currentTime = 0; bootSound.volume = 0.55; bootSound.play().catch(() => { }); } catch (e) { }
+                },
+                onComplete() {
+                    // small glitch + fade out sequence
+                    gsap.to('.boot-box', { duration: 0.6, opacity: 0, y: -18, ease: "power2.in" });
+                    // shrink and fade canvas particles
+                    gsap.to(canvas, { duration: 0.8, opacity: 0, ease: "power2.in" });
+                    // remove overlay after transitions and reveal landing
+                    gsap.delayedCall(0.9, () => {
+                        try { preloader.remove(); } catch (e) { preloader.style.display = 'none'; preloader.parentNode && preloader.parentNode.removeChild(preloader); }
+                        // unlock scroll if locked earlier
+                        document.body.style.overflow = '';
+                        // show landing
+                        landing.style.display = 'flex';
+
+
+                        // Animate landing text entrance
+                        gsap.from(".landing-title", {
+                            y: 20,
+                            opacity: 0,
+                            duration: 1,
+                            delay: 0.2,
+                            ease: "power3.out"
+                        });
+
+                        gsap.from(".landing-sub", {
+                            y: 20,
+                            opacity: 0,
+                            duration: 1,
+                            delay: 0.4,
+                            ease: "power3.out"
+                        });
+
+                        gsap.from("#enter-btn", {
+                            y: 20,
+                            opacity: 0,
+                            duration: 1,
+                            delay: 0.6,
+                            ease: "power3.out"
+                        });
+
+
+
+                        // small entrance for landing
+                        gsap.fromTo('.landing-card', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "power3.out" });
+                    });
+                }
+            });
+
+            // Prevent page scroll while boot runs
+            document.body.style.overflow = 'hidden';
+
+            // Ensure nav is visible after preloader removed (safeguard)
+            // reduce any accidental overlay pointer-block
+            const ensureNavbar = () => {
+                const nav = document.getElementById('navbar');
+                if (nav) nav.style.zIndex = 20000;
+            };
+            ensureNavbar();
+
+            // Accessibility: allow skip / fast-forward if user clicks logo
+            document.querySelectorAll('.yin-wrapper, .yin-yang').forEach(el => {
+                el.addEventListener('click', () => {
+
+                    // fast finish: jump progress to 100
+                    gsap.killTweensOf(progressObj);
+                    progressFill.style.width = '100%';
+                    percentText.textContent = '100%';
+                    bootSound.pause();
+                    gsap.delayedCall(0.08, () => {
+                        gsap.to('.boot-box', { duration: 0.45, opacity: 0, y: -12, ease: "power2.in" });
+                        gsap.to(canvas, { duration: 0.45, opacity: 0, ease: "power2.in" });
+                        gsap.delayedCall(0.5, () => {
+                            try { preloader.remove(); } catch (e) { preloader.style.display = 'none' }
+                            document.body.style.overflow = '';
+                            landing.style.display = 'flex';
+                        });
+                    });
+                });
+            });
+
+            const landingCanvas = document.getElementById('landing-canvas');
+            const lctx = landingCanvas.getContext('2d');
+
+            function resizeLandingCanvas() {
+                landingCanvas.width = landingCanvas.offsetWidth;
+                landingCanvas.height = landingCanvas.offsetHeight;
+            }
+            resizeLandingCanvas();
+            window.addEventListener('resize', resizeLandingCanvas);
+
+            const lParticles = [];
+            for (let i = 0; i < 50; i++) {
+                lParticles.push({
+                    x: Math.random() * landingCanvas.width,
+                    y: Math.random() * landingCanvas.height,
+                    r: Math.random() * 1.5 + 0.5,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    vy: (Math.random() - 0.5) * 0.2,
+                    hue: 270 + Math.random() * 30
+                });
+            }
+
+            function drawLandingParticles() {
+                lctx.clearRect(0, 0, landingCanvas.width, landingCanvas.height);
+                lParticles.forEach(p => {
+                    lctx.beginPath();
+                    lctx.fillStyle = `rgba(170, ${Math.floor(100 + Math.random() * 80)}, 255, ${0.12 + p.r * 0.03})`;
+                    lctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    lctx.fill();
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = landingCanvas.width;
+                    if (p.x > landingCanvas.width) p.x = 0;
+                    if (p.y < 0) p.y = landingCanvas.height;
+                    if (p.y > landingCanvas.height) p.y = 0;
+                });
+                requestAnimationFrame(drawLandingParticles);
+            }
+            drawLandingParticles();
+
+
+        }); // DOMContentLoaded
+
+
+        tsParticles.load("boot-canvas", {
+            particles: {
+                number: { value: 80 },
+                color: { value: ["#a855f7", "#c46bff"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.25 },
+                size: { value: 2 },
+                move: { enable: true, speed: 0.9, random: true },
+                links: { enable: true, distance: 120, color: "#b670ff", opacity: 0.15, width: 1 }
+            },
+            interactivity: {
+                events: { onhover: { enable: true, mode: "repulse" }, onclick: { enable: true, mode: "push" } }
+            }
+
+
+
+        });
+
+        // ===============================
+        // REDIRECT AFTER EMAIL SUBMISSION
+        // ===============================
+        document.getElementById("enter-btn").addEventListener("click", () => {
+            const email = document.getElementById("email").value.trim();
+
+            if (!email) {
+                alert("Please enter a valid email");
+                return;
+            }
+
+            // OPTIONAL: send email to your server here before redirecting
+            // fetch("save-email.php", { method: "POST", body: JSON.stringify({ email }) })
+
+            // Redirect to the immersive 3D welcome page
+            window.location.href = "welcome.html";
+        });
+
+
+
+    </script>
+</body>
+</html>
